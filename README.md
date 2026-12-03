@@ -116,3 +116,5 @@ Nếu project chưa có video, thư viện trống là bình thường.
 | Tài khoản đã tạo nhưng chưa hoàn tất hồ sơ | Sửa cấu hình Firestore rồi **Đăng nhập**, không đăng ký lại |
 
 Hướng dẫn chi tiết về đồng bộ và kiểm thử: [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+
+Hai video dự phòng trong `app/src/main/assets/demo` là [Big Buck Bunny](https://peach.blender.org/about/) © 2008 Blender Foundation và [Sintel (Trailer)](https://durian.blender.org/about/) © 2010 Blender Foundation. Cả hai sử dụng giấy phép [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

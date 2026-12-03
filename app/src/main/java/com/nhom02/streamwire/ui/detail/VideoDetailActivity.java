@@ -177,7 +177,8 @@ public class VideoDetailActivity extends AppCompatActivity {
     }
 
     private void downloadVideo() {
-        String url = currentVideo.getVideoUrl();
+        String url = com.nhom02.streamwire.cloud.DemoVideoSeed.resolveMediaUrl(
+                currentVideo.getId(), currentVideo.getVideoUrl());
         if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
             Toast.makeText(this, "Chỉ hỗ trợ tải đường dẫn HTTP/HTTPS", Toast.LENGTH_SHORT).show(); return;
         }

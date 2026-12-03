@@ -57,9 +57,20 @@ public final class CloudSyncEngine {
 
         Query query=cloud.collection("videos");
         if(!admin)query=query.whereEqualTo("status","ACTIVE").whereEqualTo("_deleted",false);
-        QuerySnapshot videos=await(query.get(Source.SERVER));Set<String> visible=new HashSet<>();
+        QuerySnapshot videos=await(query.get(Source.SERVER));
+        if(admin && videos.isEmpty()) {
+            checkAccount();
+            await(DemoVideoSeed.create(cloud));
+            videos=await(query.get(Source.SERVER));
+        }
+        Set<String> visible=new HashSet<>();
         for(DocumentSnapshot video:videos.getDocuments()) {
-            checkAccount();visible.add(video.getId());local.importRecord(uid,"video",video.getId(),video.getData());
+            checkAccount();
+            if(admin && DemoVideoSeed.needsRepair(video)) {
+                video=await(DemoVideoSeed.repair(cloud,video.getReference()));
+                if(!video.exists())continue;
+            }
+            visible.add(video.getId());local.importRecord(uid,"video",video.getId(),video.getData());
         }
         if(!admin)local.hideMissingVideos(visible);
         if(uid!=null) {
