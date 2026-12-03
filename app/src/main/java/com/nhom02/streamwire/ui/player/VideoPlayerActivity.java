@@ -32,6 +32,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.nhom02.streamwire.R;
 import com.nhom02.streamwire.adapter.EpisodeAdapter;
+import com.nhom02.streamwire.cloud.DemoVideoSeed;
 import com.nhom02.streamwire.databinding.ActivityVideoPlayerBinding;
 import com.nhom02.streamwire.db.DatabaseManager;
 import com.nhom02.streamwire.model.Episode;
@@ -164,8 +165,6 @@ public class VideoPlayerActivity extends AppCompatActivity implements SensorHelp
             Toast.makeText(this, "Video chưa có nguồn phát", Toast.LENGTH_SHORT).show(); return;
         }
 
-        playMediaUrl(videoUrl, startPositionMs);
-
         player.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(int playbackState) {
@@ -199,21 +198,38 @@ public class VideoPlayerActivity extends AppCompatActivity implements SensorHelp
 
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {
+                MediaItem failed = player.getCurrentMediaItem();
+                if (currentVideo != null && failed != null && failed.localConfiguration != null) {
+                    String fallbackUrl = DemoVideoSeed.bundledMediaUrl(
+                            currentVideo.getId(), failed.localConfiguration.uri.toString());
+                    if (fallbackUrl != null) {
+                        player.setMediaItem(MediaItem.fromUri(fallbackUrl), player.getCurrentPosition());
+                        player.prepare();
+                        player.play();
+                        return;
+                    }
+                }
                 Log.e(TAG, "ExoPlayer playback error: " + error.getMessage(), error);
                 binding.playerLoadingBar.setVisibility(View.GONE);
 
-                Toast.makeText(VideoPlayerActivity.this, "Không thể phát nguồn video: " + error.getErrorCodeName(), Toast.LENGTH_LONG).show();
+                String reason = error.getErrorCodeName();
+                if (error.getCause() instanceof DefaultHttpDataSource.InvalidResponseCodeException) {
+                    reason = "HTTP " + ((DefaultHttpDataSource.InvalidResponseCodeException) error.getCause()).responseCode;
+                }
+                Toast.makeText(VideoPlayerActivity.this, "Không thể phát nguồn video: " + reason, Toast.LENGTH_LONG).show();
                 showControls();
             }
         });
 
+        playMediaUrl(videoUrl, startPositionMs);
         progressHandler.post(updateProgressRunnable);
     }
 
     private void playMediaUrl(String url, long seekPositionMs) {
         if (player == null) return;
         android.net.Uri downloaded = currentVideo != null && url.equals(currentVideo.getVideoUrl()) ? dbManager.getDownloadedUri(currentVideo.getId()) : null;
-        MediaItem mediaItem = MediaItem.fromUri(downloaded != null ? downloaded : Uri.parse(url));
+        String mediaUrl = currentVideo == null ? url : DemoVideoSeed.resolveMediaUrl(currentVideo.getId(), url);
+        MediaItem mediaItem = MediaItem.fromUri(downloaded != null ? downloaded : Uri.parse(mediaUrl));
         player.setMediaItem(mediaItem);
 
         if (seekPositionMs > 0) {
