@@ -9,7 +9,8 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "streamwire.db";
-    private static final int DATABASE_VERSION = 4;
+    // Existing installations already use this schema at version 6.
+    private static final int DATABASE_VERSION = 6;
 
     // Table: Users
     public static final String TABLE_USERS = "users";
@@ -181,6 +182,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE watch_history ADD COLUMN user_id TEXT NOT NULL DEFAULT 'legacy'");
             createLocalTables(db);
         }
-        if (oldVersion < 4 && newVersion >= 4) com.nhom02.streamwire.cloud.SyncSchema.create(db);
+        com.nhom02.streamwire.cloud.SyncSchema.create(db);
     }
 }
